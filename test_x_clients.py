@@ -1,5 +1,7 @@
 import allure
 import requests
+import random
+import string
 
 from company_api import CompanyApi
 
@@ -143,6 +145,7 @@ def test_login_success():
 ##Check that name is changed
 @allure.feature("Редактирование компании")
 @allure.story("Изменение названия компании")
+@allure.title("Проверка изменения названия компании")
 def test_change_company_name():
     company = CompanyApi(base_url)
     with allure.step("Создать компанию"):
@@ -155,3 +158,36 @@ def test_change_company_name():
     with allure.step("Проверить, что название компании изменилось"):
         assert resp_update.get('name') == new_name
 
+@allure.feature("Редактирование компании")
+@allure.story("Изменение названия компании")
+@allure.title("Проверка изменения названия компании с полным циклом")
+def test_full_company_lifecycle():
+    company = CompanyApi(base_url)
+    ###Create new Company
+    with allure.step("Создать компанию"):
+        response_create = company.create_company("Old Name company", "Company for lifecycle test", True)
+        company_id = response_create.get('id')
+###Check that this company is in the list of companies
+    with allure.step("Проверить, что компания в списке компаний"):
+        resp = company.get_company_list()
+        company_names = [comp['name'] for comp in resp]
+        assert "Old Name company" in company_names
+###Change name to new name
+    with allure.step("Изменить название компании"):
+        # Get the ID of the newly created company
+        #Generate new_name randomly with 5 random letters
+        new_name = ''.join(random.choices(string.ascii_letters, k=10))
+        company.update_company(company_id, new_name, "Company for lifecycle test")
+###Check that new name is in the list of companies
+    with allure.step("Проверить, что новое название компании в списке компаний"):
+        resp_after_update = company.get_company_list()
+        updated_company_names = [comp['name'] for comp in resp_after_update]
+        assert new_name in updated_company_names
+###Delete the company
+    with allure.step("Удалить компанию"):
+        company.delete_company(company_id)
+###Check that this company is not in the list of companies
+    with allure.step("Проверить, что компании нет в списке компаний"):
+        resp_final = company.get_company_list()
+        final_company_names = [comp['name'] for comp in resp_final]
+        assert new_name not in final_company_names

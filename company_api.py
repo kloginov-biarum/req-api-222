@@ -44,3 +44,12 @@ class CompanyApi:
         resp = requests.patch(url_with_token, json=updated_company)
         assert resp.status_code == 202
         return resp.json()
+
+    ##Delete company
+    def delete_company(self, id):
+        client_token = self.get_token("harrypotter", "expelliarmus")
+        url_with_token = self.url + "/company/" + str(id) + "?client_token=" + client_token
+        resp = requests.delete(url_with_token)
+        assert resp.status_code == 200
+
+
