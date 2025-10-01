@@ -1,3 +1,4 @@
+import allure
 import requests
 
 
@@ -6,9 +7,10 @@ class CompanyApi:
         self.url = url
 
     def get_company_list(self):
-        resp = requests.get(self.url + '/company/list')
-        assert resp.status_code == 200
-        return resp.json()
+        with allure.step("Получить список компаний"):
+            resp = requests.get(self.url + '/company/list')
+            assert resp.status_code == 200
+            return resp.json()
 
     def get_token(self, user, password):
         creds = {
